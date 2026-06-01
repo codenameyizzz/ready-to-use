@@ -1,0 +1,15 @@
+Qwen3-4B/
+ollama_storage/
+chroma_db_toba_clean/
+chroma_db_toba_rag/
+vector_db_toba_rag.json
+rag-env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.ipynb_checkpoints/
+.git/
+.gitignore
+devserver.out.log
+devserver.err.log

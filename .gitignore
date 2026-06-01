@@ -1,0 +1,38 @@
+# Local environment files
+.env
+.env.local
+.env.*.local
+
+# Python cache and virtual environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+rag-env/
+
+# Local vector/index artifacts
+chroma_db_toba_clean/
+chroma_db_toba_rag/
+vector_db_toba_rag.json
+
+# Local model/cache folders
+Qwen3-4B/
+ollama_storage/
+
+# Notebook and editor artifacts
+.ipynb_checkpoints/
+.vscode/
+.idea/
+
+# Logs
+*.log
+devserver.out.log
+devserver.err.log
+
+# OS junk
+.DS_Store
+Thumbs.db
