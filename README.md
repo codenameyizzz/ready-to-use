@@ -45,6 +45,86 @@ Sistem ini menerapkan:
 - mode jawaban `auto`, `llm`, dan `direct`
 - Open WebUI sebagai antarmuka web yang memakai backend RAG yang sama
 
+## Open WebUI
+
+Project ini sekarang mendukung dua cara penggunaan:
+
+- mode terminal melalui `chat_rag.py`
+- mode web melalui Open WebUI
+
+Open WebUI di sini tidak menjalankan RAG terpisah. UI hanya menjadi frontend, sedangkan backend RAG tetap berasal dari project ini melalui `rag-api`.
+
+Arsitektur singkat:
+
+- `open-webui`
+  UI chat di browser
+- `rag-api`
+  API OpenAI-compatible lokal yang membungkus `rag_engine.py`
+- `ollama`
+  Penyedia embedding dan model generatif
+- `chroma_db_toba_clean`
+  Index retrieval hasil build dari dataset
+
+### Pilihan Model di Open WebUI
+
+Model yang muncul di dropdown Open WebUI:
+
+- `toba-rag-auto`
+  RAG + LLM, lalu fallback ke jawaban direct bila model generatif gagal
+- `toba-rag-llm`
+  RAG + LLM saja
+- `toba-rag-direct`
+  RAG direct tanpa model generatif
+
+Untuk kondisi host saat ini, mode yang paling aman dipakai adalah:
+
+- `toba-rag-direct`
+
+### Command Menjalankan Open WebUI
+
+Menyalakan service untuk web UI:
+
+```powershell
+docker compose up -d ollama rag-api open-webui
+```
+
+Menarik model Ollama:
+
+```powershell
+docker compose run --rm ollama-pull
+```
+
+Membangun index Chroma:
+
+```powershell
+docker compose run --rm rag-build
+```
+
+Membuka UI:
+
+```text
+http://localhost:3000
+```
+
+Memeriksa health API backend:
+
+```powershell
+Invoke-WebRequest -UseBasicParsing http://localhost:8000/health
+```
+
+Melihat daftar model untuk Open WebUI:
+
+```powershell
+$headers = @{ Authorization = 'Bearer rag-local-key' }
+Invoke-WebRequest -UseBasicParsing -Headers $headers http://localhost:8000/v1/models
+```
+
+Menghentikan service web:
+
+```powershell
+docker compose stop rag-api open-webui
+```
+
 ## Prasyarat di Device Baru
 
 Pastikan device baru memiliki:
