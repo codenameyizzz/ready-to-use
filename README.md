@@ -193,12 +193,175 @@ Untuk RTX 3050 Laptop 4 GB, nilai di atas adalah baseline konservatif. Naikkan c
 
 ## Cara Menyalin ke Device Baru
 
-Copy seluruh folder `ready-to-used` ini ke device tujuan. Tidak perlu membawa:
+Ada dua cara yang disarankan:
+
+1. Clone dari GitHub di device baru
+2. Copy folder project secara manual
+
+Jika memakai GitHub:
+
+```powershell
+git clone https://github.com/codenameyizzz/ready-to-use.git
+cd ready-to-use
+```
+
+Jika memakai copy manual, yang perlu dibawa adalah:
+
+- `data/`
+- `build_chroma_db.py`
+- `chat_rag.py`
+- `rag_engine.py`
+- `rag_api.py`
+- `Dockerfile`
+- `docker-compose.yml`
+- `docker-compose.gpu.yml`
+- `requirements-docker.txt`
+- `.env.example`
+- `.dockerignore`
+- `.gitignore`
+- `README.md`
+
+Yang opsional untuk dibawa:
+
+- `README-copy.md`
+  hanya salinan pembanding README, tidak dibutuhkan untuk runtime
+
+Tidak perlu membawa:
 
 - `rag-env`
-- folder model lokal lama
-- hasil build Chroma lama
-- cache Python
+- `.git`
+  tidak wajib bila hanya ingin menjalankan project
+- `__pycache__/`
+- `*.pyc`
+- `chroma_db_toba_clean/`
+- `chroma_db_toba_rag/`
+- `vector_db_toba_rag.json`
+- folder model lokal lama seperti `Qwen3-4B/`
+- cache lokal seperti `ollama_storage/`
+- file `.env` dari device lama jika ingin set ulang konfigurasi per device
+
+Alasannya:
+
+- index Chroma bisa dibangun ulang dari dataset
+- model Ollama akan di-pull ulang ke volume Docker pada device baru
+- cache Python dan artefak lokal hanya memperbesar ukuran copy
+
+### Setup Device Baru Setelah File Sudah Dipindahkan
+
+Masuk ke folder project:
+
+```powershell
+cd path\\ke\\ready-to-use
+```
+
+Bila ingin memakai konfigurasi lokal, buat `.env` dari `.env.example`:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Lalu sesuaikan bila perlu:
+
+- `RAG_ANSWER_MODE`
+- `OLLAMA_GEN_MODEL`
+- `OLLAMA_EMBED_MODEL`
+- `OPEN_WEBUI_PORT`
+- `RAG_API_PORT`
+
+### Urutan Setup Minimum di Device Baru
+
+Urutan yang aman:
+
+1. Pastikan Docker Desktop aktif
+2. Masuk ke folder project
+3. Build image backend
+4. Nyalakan service `ollama`
+5. Pull model Ollama
+6. Bangun Chroma DB
+7. Jalankan CLI atau Open WebUI
+
+Command-nya:
+
+```powershell
+docker compose build
+docker compose up -d ollama
+docker compose run --rm ollama-pull
+docker compose run --rm rag-build
+```
+
+### Menjalankan di Device Baru: CLI
+
+Untuk chatbot terminal:
+
+```powershell
+docker compose run --rm rag-app
+```
+
+Atau langsung pilih mode tertentu:
+
+```powershell
+docker compose run --rm rag-app --mode direct
+docker compose run --rm rag-app --mode llm
+docker compose run --rm rag-app --mode auto
+```
+
+### Menjalankan di Device Baru: Open WebUI
+
+Untuk UI web:
+
+```powershell
+docker compose up -d rag-api open-webui
+```
+
+Lalu buka:
+
+```text
+http://localhost:3000
+```
+
+Urutan praktis untuk mode web dari nol:
+
+```powershell
+docker compose build
+docker compose up -d ollama
+docker compose run --rm ollama-pull
+docker compose run --rm rag-build
+docker compose up -d rag-api open-webui
+```
+
+### Verifikasi Setelah Setup di Device Baru
+
+Cek API backend:
+
+```powershell
+Invoke-WebRequest -UseBasicParsing http://localhost:8000/health
+```
+
+Cek model yang tersedia untuk Open WebUI:
+
+```powershell
+$headers = @{ Authorization = 'Bearer rag-local-key' }
+Invoke-WebRequest -UseBasicParsing -Headers $headers http://localhost:8000/v1/models
+```
+
+Jika Anda memakai GPU, cek apakah container model benar-benar masuk ke GPU:
+
+```powershell
+docker compose exec ollama ollama ps
+```
+
+### Jika Hanya Ingin Menjalankan, Bukan Mengembangkan
+
+Yang paling sederhana di device baru adalah:
+
+- clone repo
+- jalankan `docker compose build`
+- jalankan `docker compose up -d ollama`
+- jalankan `docker compose run --rm ollama-pull`
+- jalankan `docker compose run --rm rag-build`
+- pilih salah satu:
+  - `docker compose run --rm rag-app`
+  - `docker compose up -d rag-api open-webui`
 
 ## Struktur Operasional
 
